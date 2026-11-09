@@ -27,17 +27,20 @@ classDiagram
         +~Vehicle()*
         +GetBienSo() const string&
         +GetLoai() const VehicleType*
+        +GetTenLoai() const char**
         +ChuanHoaBienSo(bienSo : const string&) string$
     }
 
     class Motorbike {
         +Motorbike(bienSo : const string&)
         +GetLoai() const VehicleType
+        +GetTenLoai() const char*
     }
 
     class Car {
         +Car(bienSo : const string&)
         +GetLoai() const VehicleType
+        +GetTenLoai() const char*
     }
 
     class ParkingSlot {
@@ -84,16 +87,20 @@ classDiagram
         +~FeePolicy()*
         +TinhPhi(loai : VehicleType, soPhut : int) const long long*
         +GetTen() const char**
+        +GetMa() const char**
+        +TaoChinhSach(ma : const string&) unique_ptr~FeePolicy~$
     }
 
     class HourlyFeePolicy {
         +TinhPhi(loai : VehicleType, soPhut : int) const long long
         +GetTen() const char*
+        +GetMa() const char*
     }
 
     class FlatFeePolicy {
         +TinhPhi(loai : VehicleType, soPhut : int) const long long
         +GetTen() const char*
+        +GetMa() const char*
     }
 
     class ThongKeLoaiXe {
@@ -143,6 +150,8 @@ classDiagram
     class ParkingFileStorage {
         +Luu(quanLy : const ParkingManager&, duongDan : const string&) void$
         +Nap(quanLy : ParkingManager&, duongDan : const string&) void$
+        +LayDuongDanChinh(argc : int, argv : char*[]) string$
+        +FileDaTonTai(duongDan : const string&) bool$
     }
 
     Vehicle <|-- Motorbike : Kế thừa (is-a)

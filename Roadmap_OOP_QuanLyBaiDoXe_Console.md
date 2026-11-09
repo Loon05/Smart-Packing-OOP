@@ -1,415 +1,238 @@
-# ROADMAP DỰ ÁN CUỐI HỌC PHẦN OOP C++
+# ROADMAP — Hệ thống quản lý bãi đỗ xe (OOP C++ Console)
 
-## Hệ thống quản lý bãi đỗ xe thông minh — Console
+**Phiên bản:** 2.0 · **Cập nhật:** 09/11/2026
+**Trạng thái:** Toàn bộ Giai đoạn 0–6 đã hoàn thành 100%. Sẵn sàng nộp và bảo vệ.
 
-**Phiên bản:** 1.1 · **Ngày lập:** 06/11/2026  
-**Mục tiêu:** Xây dựng một ứng dụng C++ có thể chạy, kiểm thử và bảo vệ trước giảng viên, trong đó **thiết kế hướng đối tượng là trọng tâm**.
+| Phiên bản | Nội dung |
+|---|---|
+| 1.0 | Kế hoạch MVP: các lớp nền, nghiệp vụ nhận/trả xe, chính sách phí, menu Console |
+| 1.1 | Bổ sung lưu trữ lâu dài bằng file CSV/TXT, nhập/xuất từ menu |
+| 2.0 | Chuẩn hóa theo bản cài đặt thực tế; hoàn thiện Giai đoạn 6 (kiểm thử tự động T01-T21, factory method FeePolicy, đa hình Vehicle, vệ sinh repo) |
 
-**Cập nhật phiên bản 1.1:** Bổ sung lưu trữ lâu dài bằng file CSV/TXT theo yêu cầu. Ứng dụng tự nạp khi mở, tự lưu sau thay đổi và có menu nhập/xuất thủ công. RAM dùng để xử lý trong phiên chạy; dữ liệu được giữ trong file qua các lần mở chương trình.
-
-> **Định nghĩa “thông minh” trong phạm vi dự án:** Hệ thống tự động phân bổ ô đỗ theo loại xe và khoảng cách, cảnh báo gần đầy, hỗ trợ các chính sách tính phí có thể thay đổi. **Không** tuyên bố sử dụng AI, camera hay cảm biến.
+> **“Thông minh” trong phạm vi dự án:** tự động phân ô theo loại xe và khoảng cách đến cổng, cảnh báo khi bãi gần đầy, chính sách phí thay đổi được lúc chạy. **Không** dùng AI, camera hay cảm biến.
 
 ---
 
-## 1. Ràng buộc bắt buộc
+## 1. Mục tiêu
+
+Xây dựng ứng dụng C++ chạy được, kiểm thử được và bảo vệ được trước giảng viên, trong đó **thiết kế hướng đối tượng là trọng tâm**. Mỗi lớp phải có trách nhiệm thật; mỗi kỹ thuật OOP phải giải thích được *vì sao* dùng.
+
+## 2. Ràng buộc
 
 | Tiêu chí | Quyết định |
 |---|---|
-| Ngôn ngữ | **C++11 trở lên**, ưu tiên tương thích MinGW `g++` 6.3 |
-| Giao diện thao tác | **Console**, menu số và nhập dữ liệu bằng bàn phím |
-| Cấu trúc nguồn | **Chỉ `.h` và `.cpp`**; tách khai báo/định nghĩa |
-| Biên dịch | Dùng một lệnh `g++` trực tiếp trong Terminal |
-| Không sử dụng | CMake, qmake/`.pro`, Qt, GUI framework, database |
-| Trọng tâm đánh giá | Đóng gói, kế thừa, đa hình, trừu tượng, quan hệ lớp, `static`, nạp chồng toán tử |
-| Lưu trữ | **File CSV**, hỗ trợ đuôi `.txt` cùng định dạng; tự lưu/nạp và nhập/xuất từ menu |
+| Ngôn ngữ | C++11, tương thích MinGW `g++` 6.3 |
+| Giao diện | Console, menu số, nhập bằng bàn phím |
+| Nguồn | Chỉ `.h` và `.cpp`, tách khai báo/định nghĩa |
+| Build | Một lệnh `g++` trực tiếp (không CMake, qmake, IDE) |
+| Không dùng | Qt, GUI, cơ sở dữ liệu, thư viện ngoài |
+| Trọng tâm chấm | Đóng gói, kế thừa, đa hình, trừu tượng, quan hệ lớp, `static`, nạp chồng toán tử |
+| Lưu trữ | File CSV (đuôi `.txt` cùng định dạng), tự nạp/tự lưu, nhập/xuất từ menu |
 
-**Nguyên tắc:** Không thêm tính năng chỉ để dự án trông lớn hơn. Mỗi lớp phải có trách nhiệm thực sự; mọi kỹ thuật OOP phải giải thích được vì sao cần dùng.
+## 3. Phạm vi
 
-## 2. Phạm vi chức năng
+**Đã làm:** bãi 10 ô (6 xe máy, 4 ô tô); nhận xe và tự phân ô; vé có mã duy nhất; tra cứu theo mã vé/biển số; trả xe và tính phí; thống kê và doanh thu; hai chính sách phí; cảnh báo từ 80%; lịch sử vé; lưu/khôi phục dữ liệu bằng file; nhập/xuất file có kiểm tra toàn vẹn; kiểm thử tự động 21 ca kiểm thử trong repo.
 
-### 2.1. Phải có (MVP)
+**Không làm:** nhận diện biển số, cảm biến/IoT, tài khoản và phân quyền, thanh toán thật, cơ sở dữ liệu, web/GUI, machine learning, tìm đường.
 
-1. Khởi tạo một bãi đỗ với các ô cho **xe máy** và **ô tô**.
-2. Hiển thị ô trống/ô đã có xe, mã ô và khoảng cách đến cổng.
-3. Nhận xe vào: nhập loại xe, biển số, thời điểm vào.
-4. **Tự động chọn ô còn trống đúng loại và gần cổng nhất**.
-5. Tạo vé có mã duy nhất bằng bộ đếm `static`.
-6. Tìm vé/xe đang gửi theo mã vé hoặc biển số.
-7. Trả xe: kiểm tra mã vé, tính thời gian và số tiền, giải phóng ô.
-8. Thống kê số ô còn trống, tỷ lệ sử dụng, doanh thu từ các lượt đã kết thúc.
-9. Báo lỗi hợp lý khi bãi hết chỗ, biển số đang gửi bị trùng, mã vé không tồn tại hoặc thời gian không hợp lệ.
-10. Lưu và khôi phục toàn bộ ô đỗ, vé đang gửi, lịch sử, doanh thu, chính sách phí và bộ đếm mã vé bằng file; từ chối file không hợp lệ mà không làm thay đổi trạng thái hiện tại.
+## 4. Quy ước nghiệp vụ (đúng như đã cài đặt)
 
-### 2.2. Nên có sau khi hoàn tất MVP
+**Bãi ban đầu** (mã ô — khoảng cách đến cổng, mét):
 
-- Hai chính sách thu phí: **theo giờ** và **theo lượt**, chuyển đổi được từ menu.
-- Cảnh báo tỷ lệ lấp đầy **từ 80%**.
-- Thống kê theo loại xe; xem lịch sử vé đã trả.
-- Nạp chồng `operator<<` để in một đối tượng ra `cout` (nếu muốn minh họa `friend`).
+| Xe máy | 101 — 20 | 102 — 5 | 103 — 12 | 104 — 5 | 105 — 30 | 106 — 18 |
+|---|---|---|---|---|---|---|
+| **Ô tô** | 201 — 25 | 202 — 8 | 203 — 8 | 204 — 16 | | |
 
-### 2.3. Không làm ở phiên bản cuối học phần
+**Phân ô:** chỉ xét ô trống đúng loại xe, chọn ô gần cổng nhất; bằng khoảng cách thì chọn mã ô nhỏ hơn (cài bằng `ParkingSlot::operator<`). Xe máy không dùng ô ô tô dù ô xe máy đã hết. Ví dụ: xe máy đầu tiên vào ô `102`, tiếp theo `104`; ô tô đầu tiên vào ô `202`, tiếp theo `203`.
 
-Nhận diện biển số, cảm biến, IoT, tài khoản đăng nhập, phân quyền, thanh toán thật, cơ sở dữ liệu, ứng dụng web, GUI, ML hoặc tìm đường phức tạp. Đây là những phần mở rộng, không cần thiết để chứng minh năng lực OOP.
+**Biển số:** bỏ khoảng trắng, chuyển chữ hoa trước khi lưu và so sánh; từ chối biển số rỗng; không cho hai vé đang gửi cùng biển số; xe đã ra được vào lại với mã vé mới. Không kiểm tra mẫu biển số theo quy định.
 
----
+**Thời gian:** số phút nguyên không âm tính từ một mốc chung (`480` = 08:00 ngày 1, `555` = 09:15, `1500` = 01:00 ngày 2). Hỗ trợ nhập trực tiếp số phút hoặc định dạng `HH:MM`. Yêu cầu `phút ra >= phút vào`. Không dùng đồng hồ máy.
 
-## 3. Quy ước nghiệp vụ cần chốt trước khi code
+**Phí (mức giả định để thử nghiệm):**
 
-**Loại phương tiện:** `XeMay` và `OTo`. Xe máy chỉ vào ô xe máy, ô tô chỉ vào ô ô tô.
+| Chính sách | Xe máy | Ô tô | Công thức |
+|---|---:|---:|---|
+| Theo giờ (mặc định) | 3.000 đ/giờ | 10.000 đ/giờ | `max(1, ceil(số phút / 60))` giờ |
+| Theo lượt | 8.000 đ/lượt | 25.000 đ/lượt | cố định |
 
-**Dữ liệu bãi ban đầu:** 6 ô xe máy và 4 ô ô tô; mỗi ô có một khoảng cách tới cổng (số nguyên không âm). Dữ liệu được khởi tạo trực tiếp trong code.
+Chính sách được áp dụng là chính sách **đang chọn tại lúc trả xe**, kể cả với xe vào trước khi đổi chính sách. Lịch sử giữ phí đã thu, không tính lại.
 
-**Chọn ô:** Lọc các ô **đang trống + đúng loại xe**, sau đó chọn ô có **khoảng cách nhỏ nhất**. Nếu hai ô cách cổng bằng nhau, lấy ô có mã nhỏ hơn. Không cần thuật toán tối ưu phức tạp.
+**Trạng thái và doanh thu:** chỉ cộng doanh thu khi trả xe thành công, đúng một lần cho mỗi vé; trả lại vé đã đóng bị từ chối. Thao tác thất bại không được làm mất ô, đóng vé hay đổi doanh thu. Cảnh báo khi tỷ lệ sử dụng toàn bãi **từ 80%**.
 
-**Thời gian để dễ demo:** Nhập số phút kể từ một mốc mô phỏng chung. Ví dụ `480 = 08:00`, `555 = 09:15`, thời gian gửi `75 phút`. Nếu qua ngày thì tiếp tục đếm (ví dụ `1500`), không reset về `0`. Điều kiện: `phút ra >= phút vào`.
+**Lưu trữ:**
+- File chính mặc định `parking_data.csv` cạnh chương trình; có thể chọn file khác bằng tham số dòng lệnh.
+- Tự nạp khi mở; tự lưu sau khi nhận xe, trả xe, đổi chính sách, nhập file; lưu khi thoát.
+- Ghi qua file tạm cùng thư mục rồi thay file đích; ghi thất bại thì giữ bản cũ, báo rõ và thoát với mã lỗi `1`.
+- Menu 10 **thay thế** toàn bộ dữ liệu (không gộp); file được kiểm tra trọn vẹn trước khi áp dụng.
+- Bộ đếm mã vé không bao giờ giảm khi nhập bản sao cũ.
+- Định dạng chi tiết nằm trong `README.md`.
 
-**Tính phí minh họa:**
-
-| Chính sách | Xe máy | Ô tô |
-|---|---:|---:|
-| Theo giờ | 3.000 đ/giờ | 10.000 đ/giờ |
-| Theo lượt | 8.000 đ/lượt | 25.000 đ/lượt |
-
-Với tính theo giờ: `sốGiờ = max(1, (sốPhútGửi + 59) / 60)` (làm tròn lên, tối thiểu một giờ). Đây là **mức phí giả định để thử nghiệm**, không phải bảng giá thực tế.
-
-**Quy tắc thay chính sách:** Trong bản cơ bản, chính sách đang chọn khi **trả xe** được dùng để tính phí. Nếu muốn bảo toàn giá lúc vào bãi, có thể bổ sung ở giai đoạn nâng cao.
-
-**Quy tắc dữ liệu:** Không cho hai vé **đang hoạt động** có cùng biển số; sau khi xe ra, biển số có thể vào lại. Doanh thu chỉ cộng **một lần** khi đóng vé thành công.
-
-**Quy tắc lưu trữ:** File mặc định `parking_data.csv` nằm cạnh chương trình trên Windows. Tự nạp lúc khởi động và tự lưu sau khi nhận xe, trả xe, đổi chính sách hoặc nhập dữ liệu. Có thể chọn file chính khác bằng tham số dòng lệnh. Menu nhập file **thay thế toàn bộ dữ liệu**, không gộp. Mã vé đã lưu được giữ nguyên; bộ đếm không giảm khi nhập bản sao cũ. Doanh thu khôi phục bằng tổng phí lịch sử, không tính lại theo chính sách hiện tại. File được kiểm tra toàn bộ trước khi áp dụng; ghi qua file tạm rồi thay thế để giữ bản cũ nếu ghi thất bại. Chi tiết định dạng và file mẫu có trong `README.md` và `du_lieu_mau.csv`.
-
----
-
-## 4. Kiến trúc lớp hướng đối tượng
-
-### 4.1. Các lớp chính
+## 5. Kiến trúc lớp
 
 | Lớp | Trách nhiệm | Kiến thức OOP |
 |---|---|---|
-| `Vehicle` | Lớp cơ sở trừu tượng, lưu biển số, định nghĩa giao diện lấy loại xe | Trừu tượng, đóng gói |
-| `Motorbike`, `Car` | Hai lớp con xác định loại phương tiện | Kế thừa, `override` |
-| `ParkingSlot` | Quản lý trạng thái và mức ưu tiên của một ô đỗ | Đóng gói, nạp chồng `<` |
-| `ParkingTicket` | Quản lý một lượt gửi xe: mã, xe, ô, thời gian, phí | Constructor, `static`, quan hệ lớp |
-| `FeePolicy` | Giao diện chung để tính phí | Lớp trừu tượng, hàm `virtual` |
-| `HourlyFeePolicy`, `FlatFeePolicy` | Hai cách tính phí khác nhau | Đa hình |
-| `ParkingManager` | Điều phối nhận xe, trả xe, chọn ô và thống kê | Phối hợp nhiều đối tượng |
-| `ParkingFileStorage` | Đọc/ghi CSV, kiểm tra dữ liệu và khôi phục trạng thái | Tách trách nhiệm, `friend` có giới hạn |
-| `main` | Menu Console, nhận dữ liệu, gọi lớp quản lý, hiển thị kết quả | Tách giao diện khỏi nghiệp vụ |
+| `Vehicle` (trừu tượng), `Motorbike`, `Car` | Phương tiện, biển số chuẩn hóa, tên loại đa hình | Trừu tượng, kế thừa, `virtual`/`override`, destructor ảo |
+| `ParkingSlot` | Ô đỗ, trạng thái trống/có xe, thứ tự ưu tiên | Đóng gói, `operator<`, `friend operator<<` |
+| `ParkingTicket` | Một lượt gửi xe: mã, xe, ô, thời gian, phí | `static` (bộ đếm), `unique_ptr`, cấm sao chép |
+| `FeePolicy` (trừu tượng), `HourlyFeePolicy`, `FlatFeePolicy` | Cách tính phí, mã định danh, Factory Method | Đa hình (Strategy + Factory Method) |
+| `ParkingManager` | Điều phối: nhận/trả xe, chọn ô, thống kê | Composition, giao dịch an toàn |
+| `ParkingFileStorage` | Ghi/đọc/kiểm tra CSV, khôi phục trạng thái, đường dẫn độc lập nền tảng | Tách trách nhiệm, `friend` có giới hạn |
+| `main.cpp` | Menu, nhập liệu an toàn, hiển thị | Tách giao diện khỏi nghiệp vụ |
 
-### 4.2. Sơ đồ quan hệ đơn giản
+**Quyền sở hữu:** `ParkingManager` sở hữu ô, vé đang gửi, lịch sử và chính sách; `ParkingTicket` sở hữu phương tiện bằng `unique_ptr`. Không có `delete` thủ công.
 
-```text
-             Vehicle (abstract)
-             /               \
-         Motorbike            Car
-             \               /
-              \             /
-               ParkingTicket
-                    |
-                    | được quản lý bởi
-                    v
-              ParkingManager ---- quản lý ----> ParkingSlot
-                    |
-                    | sử dụng
-                    v
-             FeePolicy (abstract)
-             /                 \
-    HourlyFeePolicy        FlatFeePolicy
+**Nguyên tắc:** mọi quy tắc nghiệp vụ nằm ở lớp quản lý hoặc lớp dữ liệu, không nằm rải rác trong `main.cpp`.
 
-main.cpp (Console) ---- gọi ----> ParkingManager
-```
-
-### 4.3. Phân công thuộc tính, phương thức
-
-**`Vehicle`, `Car`, `Motorbike`:**
-
-- `Vehicle` lưu `std::string BienSo` và cung cấp `GetBienSo() const`.
-- Có `virtual VehicleType GetLoai() const = 0;`.
-- Có `virtual ~Vehicle()` để hủy đúng đối tượng qua con trỏ lớp cơ sở.
-- Dùng `enum class VehicleType { XeMay, OTo };` thay vì chuỗi tự do.
-- `Car` và `Motorbike` ghi đè `GetLoai()`.
-
-**`ParkingSlot`:**
-
-- Thuộc tính riêng: `MaO`, `LoaiO`, `KhoangCach`, `DangCoXe`.
-- Phương thức đọc thông tin, `ChiếmÔ()`/`GiaiPhongO()` (khi viết code nên đặt tên **không dấu**, ví dụ `ChiemO()`).
-- Nạp chồng `bool operator<(const ParkingSlot& other) const;` để xếp ưu tiên theo khoảng cách, hòa thì xét mã ô.
-- Không cho mã nguồn bên ngoài tùy tiện gán `DangCoXe = false`.
-
-**`ParkingTicket`:**
-
-- Thuộc tính: `static int SoVeDaTao`, `MaVe`, `MaO`, `PhutVao`, `PhutRa`, `Phi`, `DaKetThuc`.
-- Lưu phương tiện bằng `std::unique_ptr<Vehicle>` để có thể chứa cả ô tô lẫn xe máy.
-- Constructor tăng `SoVeDaTao` và tạo `MaVe` riêng cho từng vé.
-- Hàm đóng vé kiểm tra thời gian và ngăn tính phí hai lần.
-
-**`FeePolicy`, `HourlyFeePolicy`, `FlatFeePolicy`:**
-
-- Giao diện chung: `virtual long long TinhPhi(VehicleType loai, int soPhut) const = 0;`.
-- Lớp con thực thi công thức thu phí tương ứng.
-- Có destructor `virtual`.
-- `ParkingManager` giữ `std::unique_ptr<FeePolicy>` để thay đối tượng chính sách lúc chạy.
-
-**`ParkingManager`:**
-
-- Quản lý `std::vector<ParkingSlot>` chứa các ô.
-- Quản lý vé đang gửi và lịch sử bằng `std::vector<std::unique_ptr<ParkingTicket>>`.
-- Chứa một chính sách phí đang hoạt động.
-- Các nhóm phương thức: `NhanXe(...)`, `TraXe(...)`, `TimVe(...)`, `LayDanhSachO(...)`, `ThongKe(...)`, `DoiChinhSachPhi(...)`.
-- Có `XuatFile(...)` và `NhapFile(...)` gọi lớp lưu trữ; `ParkingFileStorage` kiểm tra và tạo dữ liệu tạm trước khi thay thế trạng thái quản lý.
-- Mọi quy tắc nghiệp vụ (ô hợp lệ, biển số trùng, giờ ra hợp lệ) nằm tại đây hoặc trong lớp dữ liệu phù hợp, **không nằm rải rác ở `main.cpp`**.
-
-**Lưu ý quan trọng:** `std::unique_ptr` là kiến thức C++ bổ sung cho quản lý bộ nhớ an toàn. Nếu học phần chưa dạy, có thể làm phiên bản dễ hơn trước, nhưng cần tránh dùng con trỏ thô với `new/delete` thiếu kiểm soát.
-
-### 4.4. Ánh xạ tới những nội dung OOP đã học
-
-| Nội dung học phần | Vị trí minh họa trong dự án |
-|---|---|
-| `class`, `private`, `public` | `ParkingSlot`, `ParkingTicket` |
-| Constructor / destructor | Tất cả lớp, đặc biệt `Vehicle` |
-| `static` | `ParkingTicket::SoVeDaTao` |
-| Kế thừa | `Car`, `Motorbike` kế thừa `Vehicle` |
-| Hàm ảo, lớp trừu tượng | `Vehicle::GetLoai()`, `FeePolicy::TinhPhi()` |
-| Đa hình | Chuyển đổi `HourlyFeePolicy` / `FlatFeePolicy` |
-| Nạp chồng toán tử | `ParkingSlot::operator<` |
-| `friend` (tùy chọn) | `operator<<` để in thông tin ô hoặc vé |
-| `const`, tham chiếu | Getter, hàm so sánh, truyền `const T&` |
-| Thành phần và phối hợp lớp | `ParkingManager` sở hữu ô, vé, chính sách |
-| Xử lý ngoại lệ | Biển số trùng, hết chỗ, thời gian sai |
-
-> Không nhất thiết phải viết **cả Member và Friend cho cùng một toán tử** như trong bài tập riêng `Fraction`, trừ khi giảng viên yêu cầu. Trong dự án, chọn cách có ý nghĩa thiết kế và giải thích được lý do.
-
----
-
-## 5. Cấu trúc file — chỉ `.h` và `.cpp`
+## 6. Cấu trúc file và biên dịch
 
 ```text
 ParkingOOP/
-├── Vehicle.h
-├── Vehicle.cpp
-├── ParkingSlot.h
-├── ParkingSlot.cpp
-├── ParkingTicket.h
-├── ParkingTicket.cpp
-├── FeePolicy.h
-├── FeePolicy.cpp
-├── ParkingManager.h
-├── ParkingManager.cpp
-├── ParkingFileStorage.h
-├── ParkingFileStorage.cpp
-└── main.cpp
+  Vehicle.h/.cpp   ParkingSlot.h/.cpp   ParkingTicket.h/.cpp
+  FeePolicy.h/.cpp ParkingManager.h/.cpp ParkingFileStorage.h/.cpp
+  main.cpp
+tests/
+  test_main.cpp
 ```
 
-Tổng cộng **13 file mã nguồn**. Để không phân mảnh quá mức, `Vehicle.h/.cpp` chứa cả lớp cơ sở và hai lớp phương tiện; `FeePolicy.h/.cpp` chứa lớp cơ sở và hai chính sách phí. `ParkingFileStorage.h/.cpp` bổ sung trách nhiệm đọc/ghi file, không đặt xử lý CSV trong menu.
-
-Quy tắc viết code:
-
-- `.h` dùng `#ifndef ... #define ... #endif` hoặc `#pragma once`.
-- `.h` chủ yếu khai báo lớp và chữ ký hàm; `.cpp` định nghĩa các hàm.
-- Không `#include` file `.cpp` vào file khác.
-- `main.cpp` chỉ đảm nhiệm menu và giao tiếp với người dùng.
-- Không tạo `CMakeLists.txt`, `.pro` hay file cấu hình build.
-- Nếu thêm file trong quá trình phát triển, chỉ thêm `.h/.cpp` khi có lớp mới thực sự cần thiết.
-
----
-
-## 6. Roadmap thực hiện — 5 giai đoạn trong 4–5 tuần
-
-### Giai đoạn 0 — Chốt thiết kế (1 buổi)
-
-- [ ] Xác nhận loại xe, số lượng ô và khoảng cách từng ô.
-- [ ] Xác nhận quy tắc nhận xe, trả xe, chọn ô, tính phí.
-- [ ] Vẽ sơ đồ lớp và giải thích trách nhiệm mỗi lớp bằng lời.
-- [ ] Xác định rõ phạm vi MVP, tránh thêm GUI/AI/IoT.
-
-**Đạt khi:** Có thể mô tả toàn bộ luồng xe vào → cấp vé → giữ ô → trả xe → tính phí → giải phóng ô **mà chưa cần code**.
-
-### Giai đoạn 1 — Các lớp nền tảng (tuần 1)
-
-- [ ] Tạo `Vehicle.h/.cpp`, `Car`, `Motorbike`; kiểm tra hàm ảo `GetLoai()`.
-- [ ] Tạo `ParkingSlot.h/.cpp`; test ô trống/đầy và `operator<`.
-- [ ] Tạo `ParkingTicket.h/.cpp`; cấp mã vé tự tăng bằng `static`.
-- [ ] Kiểm tra dữ liệu đầu vào cơ bản: biển số rỗng, số phút âm, khoảng cách âm.
-- [ ] Viết một `main.cpp` tạm thời để thử các lớp riêng lẻ.
-
-**Đạt khi:** Tạo được xe, ô, vé; chứng minh `static`, kế thừa và nạp chồng toán tử hoạt động.
-
-### Giai đoạn 2 — Nghiệp vụ bãi xe (tuần 2)
-
-- [ ] Xây dựng `ParkingManager` với 6 ô xe máy, 4 ô ô tô.
-- [ ] Viết hàm lọc ô trống đúng loại, chọn gần cổng nhất.
-- [ ] Xây dựng `NhanXe`: kiểm tra biển số, phân ô, cấp vé.
-- [ ] Xây dựng tìm kiếm vé theo mã và biển số.
-- [ ] Xây dựng `TraXe`: xác nhận vé và giờ ra, gỡ trạng thái chiếm ô, chuyển vé sang lịch sử.
-- [ ] Không để thao tác thất bại làm thay đổi dữ liệu nửa chừng.
-
-**Đạt khi:** Hai xe có thể vào, hệ thống chọn ô hợp lệ; trả một xe thì đúng ô đó trở lại trống.
-
-### Giai đoạn 3 — Đa hình và phần “thông minh” (tuần 3)
-
-- [ ] Tạo `FeePolicy` trừu tượng.
-- [ ] Viết `HourlyFeePolicy` và `FlatFeePolicy`.
-- [ ] `ParkingManager` tính phí qua giao diện chung `TinhPhi()` (không cần `if/else` theo loại chính sách).
-- [ ] Cho phép đổi chính sách từ menu.
-- [ ] Thống kê tổng ô, ô trống, tỷ lệ lấp đầy, doanh thu.
-- [ ] Cảnh báo khi tỷ lệ sử dụng đạt 80%.
-
-**Đạt khi:** Có thể thay cách tính phí trong lúc chạy mà không sửa quy trình `TraXe`. Đây là điểm demo đa hình quan trọng.
-
-### Giai đoạn 4 — Hoàn thiện Console và kiểm thử (tuần 4)
-
-- [ ] Tạo menu lặp cho đến khi người dùng chọn thoát.
-- [ ] Tách nhập/xuất Console khỏi các lớp nghiệp vụ.
-- [ ] Bắt ngoại lệ ở `main.cpp`; thông báo lỗi dễ hiểu và quay lại menu.
-- [ ] Xử lý `cin.fail()` để không mắc vòng lặp khi nhập chữ thay vì số.
-- [ ] Hoàn thiện `ParkingFileStorage`, menu nhập/xuất, tự lưu/nạp, giữ nguyên dữ liệu nếu nạp file lỗi và giữ file cũ nếu ghi thất bại.
-- [ ] Kiểm tra các ca ở Mục 8.
-- [ ] Build lại từ đầu bằng **một lệnh `g++`**, không phụ thuộc IDE.
-
-**Đạt khi:** Chương trình demo liên tục, không bị crash ở các lỗi nhập liệu thường gặp.
-
-### Giai đoạn 5 — Chuẩn bị bảo vệ (3–5 ngày cuối)
-
-- [ ] Hoàn thiện sơ đồ lớp UML.
-- [ ] Xác định 5–7 đoạn code minh họa OOP trọng tâm.
-- [ ] Chuẩn bị kịch bản demo 3–5 phút.
-- [ ] Tập giải thích cách chạy từ `.h/.cpp` đến `.exe`.
-- [ ] Chuẩn bị câu trả lời về `virtual`, `override`, `static`, `const`, `friend`, `operator<`, quan hệ lớp.
-- [ ] Chạy lại tình huống bình thường và tình huống lỗi trước khi nộp.
-
-**Đạt khi:** Có thể giải thích được **tại sao thiết kế như vậy**, không chỉ trình bày những tính năng đã code.
-
----
-
-## 7. Menu Console dự kiến
-
-```text
-=============== QUAN LY BAI DO XE ===============
-1. Xem danh sach o do
-2. Nhan xe vao bai
-3. Tra xe va tinh phi
-4. Tra cuu ve / bien so
-5. Danh sach xe dang gui
-6. Thong ke va doanh thu
-7. Thay doi chinh sach tinh phi
-8. Lich su ve da tra
-9. Xuat file CSV / TXT
-10. Nhap file CSV / TXT
-0. Thoat
-================================================
-Nhap lua chon: _
-```
-
-**Kịch bản demo mẫu:**
-
-1. Xem bãi đang có 6 ô xe máy và 4 ô ô tô trống.
-2. Nhận xe máy `29A-12345`, thời điểm vào `480` (08:00).
-3. Hệ thống chọn ô xe máy **gần cổng nhất** và tự cấp vé `1`.
-4. Tra cứu vé `1`, xác nhận đúng biển số và ô đỗ.
-5. Trả xe ở phút `555` (09:15): gửi `75` phút, tính thành `2` giờ.
-6. Theo chính sách giờ: `2 × 3.000 = 6.000 VND`.
-7. Xem ô đã giải phóng và doanh thu tăng `6.000 VND`.
-8. Thử nhập lại biển số khi xe vẫn đang gửi hoặc cho xe vào khi hết ô để trình diễn xử lý lỗi.
-
----
-
-## 8. Danh sách ca kiểm thử
-
-| Mã | Tình huống | Kết quả cần đạt |
-|---|---|---|
-| T01 | Tạo `Car`, `Motorbike` | Nhận đúng loại xe qua `Vehicle` |
-| T02 | Cho xe vào lúc còn chỗ | Chọn ô đúng loại và gần cổng |
-| T03 | Hai ô có cùng khoảng cách | Ưu tiên mã ô nhỏ hơn |
-| T04 | Biển số đã có xe đang gửi | Từ chối, không tạo vé mới |
-| T05 | Hết ô xe máy, còn ô ô tô | Không lấy nhầm ô ô tô |
-| T06 | Xe gửi 75 phút | Phí giờ tính theo 2 giờ |
-| T07 | Giờ ra nhỏ hơn giờ vào | Báo lỗi, không giải phóng ô |
-| T08 | Mã vé không tồn tại | Báo lỗi, không thay đổi dữ liệu |
-| T09 | Trả lại vé đã đóng | Từ chối, không cộng doanh thu lần 2 |
-| T10 | Đổi chính sách tính phí | Lấy công thức mới đúng quy ước |
-| T11 | Tỷ lệ lấp đầy từ 80% | Hiện cảnh báo |
-| T12 | Tạo nhiều vé liên tiếp | Mỗi vé có mã khác nhau |
-| T13 | Nhập chữ thay cho số phút | Báo nhập sai, cho nhập lại |
-| T14 | Trả hết xe | Tỷ lệ sử dụng về 0%, doanh thu được giữ |
-| T15 | Biển số rỗng / phút âm | Từ chối dữ liệu không hợp lệ |
-
-**Nguyên tắc test:** Khi một thao tác thất bại, trạng thái hệ thống phải giữ nguyên: không “mất” ô, không có vé ảo, không tăng doanh thu.
-
-**Ca kiểm thử lưu trữ bổ sung:**
-
-- **T16:** Xuất rồi nhập CSV/TXT: giữ đúng mã vé, ô có xe, lịch sử, doanh thu và chính sách phí.
-- **T17:** Đóng và mở lại chương trình: khôi phục dữ liệu, cấp mã vé tiếp theo.
-- **T18:** Nhập file lỗi, thiếu phần kết thúc, trùng mã vé/biển số/ô, sai loại xe hoặc sai thời gian: từ chối, không đổi dữ liệu và bộ đếm.
-- **T19:** File đích không ghi được: giữ bản cũ, báo dữ liệu chưa lưu và cho phép xuất bản sao khác.
-- **T20:** CSV có dấu phẩy/nháy kép, BOM và CRLF: đọc/ghi đúng dữ liệu.
-- **T21:** Nhập bản sao cũ: thay thế dữ liệu nhưng không làm giảm bộ đếm vé đã cấp.
-
----
-
-## 9. Biên dịch trực tiếp bằng g++ (Windows PowerShell)
-
-Đứng tại thư mục `ParkingOOP` rồi chạy:
+13 file nguồn trong thư mục `ParkingOOP/`. Biên dịch ứng dụng chính (PowerShell, tại thư mục `ParkingOOP`):
 
 ```powershell
-g++ -std=c++11 -Wall -Wextra main.cpp Vehicle.cpp ParkingSlot.cpp ParkingTicket.cpp FeePolicy.cpp ParkingManager.cpp ParkingFileStorage.cpp -o ParkingOOP.exe
+g++ -std=c++11 -Wall -Wextra -Wpedantic main.cpp Vehicle.cpp ParkingSlot.cpp ParkingTicket.cpp FeePolicy.cpp ParkingManager.cpp ParkingFileStorage.cpp -o ParkingOOP.exe
 ```
 
-Nếu không có lỗi:
+Biên dịch và chạy bộ kiểm thử tự động (tại thư mục gốc dự án):
 
 ```powershell
-.\ParkingOOP.exe
+g++ -std=c++11 -Wall -Wextra -Wpedantic -I ParkingOOP tests/test_main.cpp ParkingOOP/Vehicle.cpp ParkingOOP/ParkingSlot.cpp ParkingOOP/ParkingTicket.cpp ParkingOOP/FeePolicy.cpp ParkingOOP/ParkingManager.cpp ParkingOOP/ParkingFileStorage.cpp -o tests/test_parking.exe
+.\tests\test_parking.exe
 ```
 
-Hoặc dùng một lệnh chỉ chạy khi build thành công:
+## 7. Tiến độ theo giai đoạn
 
-```powershell
-g++ -std=c++11 -Wall -Wextra main.cpp Vehicle.cpp ParkingSlot.cpp ParkingTicket.cpp FeePolicy.cpp ParkingManager.cpp ParkingFileStorage.cpp -o ParkingOOP.exe; if ($LASTEXITCODE -eq 0) { .\ParkingOOP.exe }
-```
+### Giai đoạn 0 — Chốt thiết kế ✔
+- [x] Chốt loại xe, số ô, khoảng cách, quy tắc nhận/trả/chọn ô/tính phí
+- [x] Sơ đồ lớp và trách nhiệm từng lớp
+- [x] Chốt phạm vi MVP, loại trừ GUI/AI/IoT
 
-Không dùng `g++ *.cpp` nếu đặt chung thư mục với các bài thực hành `Fraction`, `Complex`, `Student` có nhiều hàm `main()`.
+### Giai đoạn 1 — Các lớp nền tảng ✔
+- [x] `Vehicle`, `Motorbike`, `Car`
+- [x] `ParkingSlot` với `operator<`
+- [x] `ParkingTicket` với bộ đếm `static`
+- [x] Kiểm tra dữ liệu: biển số rỗng, số phút âm, khoảng cách âm
 
----
+### Giai đoạn 2 — Nghiệp vụ bãi xe ✔
+- [x] `ParkingManager` với 6 ô xe máy, 4 ô ô tô
+- [x] `NhanXe`, `TraXe`, `TimVe`, `TimXeDangGui`
+- [x] Thao tác thất bại không làm đổi trạng thái
 
-## 10. Các câu hỏi có thể gặp khi bảo vệ
+### Giai đoạn 3 — Đa hình và phần “thông minh” ✔
+- [x] `FeePolicy`, `HourlyFeePolicy`, `FlatFeePolicy`; đổi chính sách lúc chạy
+- [x] Thống kê toàn bãi và theo loại xe, doanh thu
+- [x] Cảnh báo từ 80%
 
-1. **Tại sao `Vehicle` là lớp trừu tượng?** Vì hệ thống làm việc với phương tiện cụ thể là xe máy hoặc ô tô, nhưng cần giao diện thống nhất để thao tác.
-2. **`virtual` và `override` có tác dụng gì?** Gọi đúng phương thức của lớp con thông qua kiểu lớp cơ sở.
-3. **Tại sao cần destructor `virtual`?** Vì có thể hủy đối tượng lớp con qua con trỏ lớp cha.
-4. **Vì sao bộ đếm vé là `static`, còn mã vé không phải?** Bộ đếm được chia sẻ cho toàn lớp; mã vé là dữ liệu riêng từng đối tượng.
-5. **Nạp chồng `ParkingSlot::operator<` để làm gì?** So sánh mức ưu tiên ô đỗ theo khoảng cách và mã ô.
-6. **Vì sao tách `FeePolicy` thành nhiều lớp?** Để minh họa đa hình và thay đổi cách tính phí mà không sửa logic quản lý xe.
-7. **Tại sao truyền `const T&`?** Tránh sao chép không cần thiết và không sửa đối tượng thông qua tham chiếu.
-8. **`std::unique_ptr` có ích gì?** Rõ quyền sở hữu, tự giải phóng bộ nhớ, tránh lỗi `delete`.
-9. **Tại sao `main.cpp` không tự tìm ô và tính tiền?** Vì giao diện nên tách khỏi nghiệp vụ; dễ bảo trì, kiểm thử và thay đổi.
-10. **Yếu tố “thông minh” ở đâu?** Ở phân bổ ô tự động theo quy tắc và cảnh báo đầy bãi; không phải AI.
+### Giai đoạn 4 — Console, lưu trữ, kiểm thử ✔
+- [x] Menu lặp, nhập liệu an toàn (chữ thay số, số tràn, dòng thừa, hết luồng nhập)
+- [x] `ParkingFileStorage`: tự nạp/lưu, nhập/xuất, ghi qua file tạm
+- [x] Build bằng một lệnh `g++` không cảnh báo
 
----
+### Giai đoạn 5 — Tài liệu và chuẩn bị bảo vệ ✔
+- [x] `README.md`: build, chức năng, quy tắc, định dạng file, kịch bản demo
+- [x] `UML_va_Dataflow.md`: sơ đồ lớp, tuần tự, trạng thái, luồng dữ liệu
+- [x] Danh sách điểm OOP cần giải thích khi bảo vệ (README, mục “Các điểm cần hiểu khi bảo vệ”)
 
-## 11. Mốc tự đánh giá trước khi nộp
+### Giai đoạn 6 — Hoàn thiện trước khi nộp ✔
 
-- [ ] Chỉ cần các file `.h/.cpp` và một lệnh `g++` để build.
-- [ ] Các thuộc tính trọng yếu được đóng gói trong lớp.
-- [ ] Có **kế thừa thực sự** giữa `Vehicle` và các loại xe.
-- [ ] Có **đa hình chạy thực tế** qua `FeePolicy`.
-- [ ] Có **`static` và nạp chồng toán tử** đúng ngữ nghĩa.
-- [ ] Có kiểm tra nhập liệu và các trường hợp bất hợp lệ.
-- [ ] Không trùng biển số đang gửi, không đỗ hai xe cùng một ô.
-- [ ] Không tính tiền hoặc cộng doanh thu hai lần cho một vé.
-- [ ] Đóng/mở lại không mất dữ liệu; nhập/xuất file đúng và xử lý file lỗi an toàn.
-- [ ] Có thể trình diễn tất cả chức năng cốt lõi trong 3–5 phút.
-- [ ] Từng thành viên nhóm (nếu làm nhóm) giải thích được phần code của mình.
+**A. Vệ sinh repo (bắt buộc)**
+- [x] Xóa `ParkingOOP/parking_data.csv` khỏi repo (dữ liệu chạy thử cũ, đưa bãi xe về trạng thái khởi tạo sạch).
+- [x] Thêm `.gitignore`: `parking_data.csv`, `*.tmp`, `*.log`, `tests/test_parking.exe`.
+- [x] Quyết định về `ParkingOOP.exe`: biên dịch bản mới nhất sạch sẽ, tương thích đề bài yêu cầu nộp file thực thi.
+- [x] Thay file roadmap 2.0 này vào repo và cập nhật toàn bộ trạng thái hoàn thành.
+- [x] Commit theo từng phần có nội dung rõ ràng.
 
----
+**B. Kiểm thử tự động trong repo**
+- [x] Thêm `tests/test_main.cpp` dùng `assert`, không cần framework, phủ toàn bộ T01–T21 (Mục 8).
+- [x] Ghi lệnh build/chạy test vào README và kiểm tra chạy đạt 100%.
+- [x] Thiết kế test không giả định mã vé bắt đầu từ 1 (vì `ParkingTicket::SoVeDaTao` là `static`).
+- [x] Cập nhật phần kiểm thử trong README cho khớp với bộ test tự động có trong repo.
 
-## 12. Việc cần làm ngay — không viết toàn bộ dự án một lần
+**C. Hoàn thiện thiết kế OOP**
+- [x] Bỏ `typeid` trong `ParkingFileStorage::Luu`: thêm `virtual const char* GetMa() const = 0` vào `FeePolicy` (`"HOURLY"`, `"FLAT"`) và phương thức `FeePolicy::TaoChinhSach(ma)` (Factory Method) dùng chung. Loại bỏ hoàn toàn `if/else` rải rác khi tạo hoặc lưu chính sách.
+- [x] Cho `Vehicle` thêm hành vi ảo đa hình `virtual const char* GetTenLoai() const = 0`, được `Motorbike` và `Car` ghi đè `override`.
+- [x] Giải thích ý nghĩa của dòng `SLOT` trong file: kiểm tra toàn vẹn cấu hình bãi và đánh dấu phiên bản định dạng.
 
-**Bước tiếp theo là Giai đoạn 1**, theo thứ tự:
+**D. Chỉnh nhỏ**
+- [x] Đường kẻ bảng lịch sử căn chỉnh chuẩn 82 ký tự, khớp chính xác độ rộng dữ liệu.
+- [x] Cấp phát `LichSuVe` chuyển sang chiến lược nhân đôi (`reserve(capacity() * 2)`), đạt độ phức tạp khấu hao O(1).
+- [x] Chuyển các hàm xử lý đường dẫn hệ thống Windows (`LayDuongDanChinh`, `FileDaTonTai`) vào `ParkingFileStorage`, giúp `main.cpp` độc lập nền tảng, hoàn toàn chuẩn C++11.
+- [x] Hỗ trợ nhập giờ dạng `HH:MM` (ví dụ `08:00`, `09:15`) song song với số phút nguyên để demo trực quan, dễ nhìn.
 
-1. Tạo thư mục `ParkingOOP` và 13 file đã liệt kê; cặp file lưu trữ triển khai sau khi nghiệp vụ nền đã hoạt động.
-2. Làm `Vehicle.h/.cpp` trước: lớp trừu tượng và hai lớp kế thừa.
-3. Kiểm thử riêng hai kiểu xe trong `main.cpp` tạm.
-4. Làm `ParkingSlot.h/.cpp` và thử so sánh ô bằng `operator<`.
-5. Làm `ParkingTicket.h/.cpp`, thử bộ đếm `static` sinh mã vé.
-6. Khi ba phần này chạy đúng mới bắt đầu `ParkingManager` và `FeePolicy`.
+## 8. Ca kiểm thử
 
-**Tiêu chí xuyên suốt:** Hoàn thành đến đâu, build và tự giải thích được đến đó. Ưu tiên tính đúng đắn và kiến thức OOP hơn số lượng tính năng.
+✔ = đã được chạy kiểm thử tự động trong `tests/test_main.cpp` và đạt 100%.
+
+| Mã | Tình huống | Kết quả cần đạt | Trạng thái |
+|---|---|---|---|
+| T01 | Tạo `Car`, `Motorbike` | Đúng loại xe qua `Vehicle`, phương thức ảo `GetTenLoai()` | ✔ |
+| T02 | Xe vào khi còn chỗ | Đúng loại ô, gần cổng nhất | ✔ |
+| T03 | Hai ô cùng khoảng cách | Ưu tiên mã ô nhỏ hơn | ✔ |
+| T04 | Biển số đang gửi | Từ chối, không tạo vé | ✔ |
+| T05 | Hết ô xe máy, còn ô ô tô | Không lấy ô ô tô | ✔ |
+| T06 | Gửi 75 phút (theo giờ) | Tính 2 giờ = 6.000 đ | ✔ |
+| T07 | Phút ra nhỏ hơn phút vào | Báo lỗi, ô vẫn có xe | ✔ |
+| T08 | Mã vé không tồn tại | Báo lỗi, không đổi dữ liệu | ✔ |
+| T09 | Trả lại vé đã đóng | Từ chối, doanh thu không tăng | ✔ |
+| T10 | Đổi chính sách | Dùng công thức mới (25.000 đ theo lượt cho ô tô) | ✔ |
+| T11 | Tỷ lệ sử dụng từ 80% | Hiện cảnh báo | ✔ |
+| T12 | Tạo nhiều vé | Mã vé khác nhau, tăng dần | ✔ |
+| T13 | Nhập chữ thay số | Chuẩn hóa biển số, từ chối ký tự rác | ✔ |
+| T14 | Trả hết xe | Tỷ lệ về 0%, doanh thu giữ nguyên | ✔ |
+| T15 | Biển số rỗng, số phút âm | Từ chối | ✔ |
+| T16 | Xuất rồi nhập | Giữ mã vé, ô có xe, lịch sử, doanh thu, chính sách | ✔ |
+| T17 | Đóng rồi mở lại | Khôi phục dữ liệu; mã vé tiếp tục tăng | ✔ |
+| T18 | Nhập file lỗi (thiếu `END`, trùng, sai loại/thời gian) | Từ chối an toàn, không đổi dữ liệu và bộ đếm | ✔ |
+| T19 | Ghi file thất bại | Giữ bản cũ, ném ngoại lệ báo chưa lưu | ✔ |
+| T20 | CSV có dấu phẩy/nháy kép, BOM, CRLF | Đọc/ghi đúng toàn vẹn | ✔ |
+| T21 | Nhập bản sao cũ | Dữ liệu thay thế, bộ đếm không giảm | ✔ |
+
+**Nguyên tắc:** thao tác thất bại phải để nguyên trạng thái hệ thống: không mất ô, không có vé ảo, không đổi doanh thu.
+
+## 9. Kịch bản demo 3–5 phút
+
+1. Mở với file mới: `.\ParkingOOP.exe demo_moi.csv`. Chọn `1`: 10 ô trống, hai ô xe máy `102`, `104` cùng cách cổng 5 m.
+2. Chọn `2`: xe máy `29A-12345`, phút vào `480` (hoặc `08:00`) → vé `1`, ô `102`.
+3. Chọn `4`: tra theo mã vé `1`, rồi theo biển số `29a-12345` (chứng minh chuẩn hóa).
+4. Nhận lại cùng biển số: báo trùng.
+5. Chọn `3`: vé `1`, phút ra `479` (hoặc `07:59`) → báo lỗi thời gian; chọn `5` xác nhận xe vẫn đang gửi.
+6. Chọn `3`: vé `1`, phút ra `555` (hoặc `09:15`) → 75 phút, **6.000 VND**. Chọn `6` và `8` xem thống kê, lịch sử.
+7. Trả lại vé `1`: bị từ chối, doanh thu không tăng.
+8. Nhận một ô tô, chọn `7` → `2` (theo lượt), trả xe → **25.000 VND**.
+9. Chọn `9` xuất `sao_luu.csv`; thoát, mở lại cùng file để thấy dữ liệu còn nguyên; chọn `10` nạp lại bản sao.
+
+Demo cảnh báo: nhận đủ 6 xe máy và 2 ô tô (toàn bãi 80%); xe máy thứ 7 bị từ chối dù còn 2 ô ô tô.
+
+## 10. Câu hỏi có thể gặp khi bảo vệ
+
+1. **Vì sao `Vehicle` là lớp trừu tượng?** Hệ thống làm việc với xe máy hoặc ô tô cụ thể, nhưng cần một giao diện chung để vé giữ phương tiện qua con trỏ lớp cơ sở.
+2. **`virtual`, `override` và destructor ảo để làm gì?** Gọi đúng phương thức lớp con qua kiểu lớp cha; hủy đúng đối tượng con qua `unique_ptr<Vehicle>`.
+3. **Vì sao bộ đếm vé là `static` còn mã vé thì không?** Bộ đếm dùng chung cả lớp; mã vé là dữ liệu riêng từng vé. Đánh đổi: bộ đếm là trạng thái toàn cục nên khó reset khi test và việc nạp file phải chủ động giữ nó không giảm.
+4. **Đa hình thể hiện ở đâu?** `ParkingManager::TraXe` gọi `ChinhSachPhi->TinhPhi(...)`; đổi đối tượng chính sách là đổi công thức mà không sửa quy trình trả xe. Phương thức thuần ảo `GetMa()` và hàm khởi tạo tĩnh `FeePolicy::TaoChinhSach` tập trung logic tạo đối tượng mà không cần `typeid` hay các khối `if/else` phân tán.
+5. **`operator<` của `ParkingSlot` có thật sự được dùng không?** Có, `ChonO` so sánh các ô trống bằng nó (khoảng cách, hòa thì mã ô).
+6. **Vì sao dùng `unique_ptr`?** Quyền sở hữu rõ ràng, tự giải phóng (RAII), không có `delete` thủ công.
+7. **Vì sao `ParkingFileStorage` là `friend`?** Để khôi phục vé với mã cũ và hoán đổi trạng thái đã kiểm tra mà không phải mở setter công khai làm vỡ đóng gói. Đánh đổi: lớp lưu trữ biết cấu trúc nội bộ của hai lớp.
+8. **Làm sao bảo đảm không mất dữ liệu khi ghi file lỗi hoặc nạp file hỏng?** Ghi vào file tạm rồi thay file đích; nạp vào bản tạm, kiểm tra hết rồi mới `swap` vào dữ liệu thật.
+9. **Vì sao `main.cpp` không tự chọn ô hay tính tiền?** Để tách giao diện khỏi nghiệp vụ, dễ bảo trì và kiểm thử.
+10. **“Thông minh” ở đâu?** Ở phân ô tự động theo quy tắc và cảnh báo đầy bãi; không phải AI.
+
+## 11. Tự đánh giá trước khi nộp
+
+- [x] Chỉ cần các file `.h/.cpp` và một lệnh `g++` để build; không cảnh báo với `-Wall -Wextra -Wpedantic`
+- [x] Có kế thừa thật (`Vehicle`) và đa hình chạy thật (`FeePolicy`)
+- [x] Có `static` và nạp chồng toán tử đúng ngữ nghĩa
+- [x] Không trùng biển số đang gửi; không hai xe một ô; không tính tiền hai lần
+- [x] Đóng/mở lại không mất dữ liệu; file lỗi bị từ chối an toàn
+- [x] Demo được toàn bộ chức năng cốt lõi trong 3–5 phút
+- [x] Repo sạch: không còn `parking_data.csv` chạy thử (Giai đoạn 6A)
+- [x] Có test tự động trong repo và README khớp với test đó (Giai đoạn 6B)
+- [x] Việc tạo `FeePolicy` không còn `typeid`/`if/else` rải rác (Giai đoạn 6C)
+- [x] Mỗi thành viên (nếu làm nhóm) giải thích được phần code của mình

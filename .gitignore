@@ -1,0 +1,9 @@
+# Du lieu phat sinh khi chay chuong trinh
+parking_data.csv
+*.tmp
+*.log
+
+# File tam trong kiem thu
+tests/test_parking.exe
+tests/*.tmp
+tests/*.csv
