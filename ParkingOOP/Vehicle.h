@@ -18,6 +18,7 @@ public:
 
     const std::string& GetBienSo() const;
     virtual VehicleType GetLoai() const = 0;
+    virtual const char* GetTenLoai() const = 0;
     static std::string ChuanHoaBienSo(const std::string& bienSo);
 };
 
@@ -25,12 +26,14 @@ class Motorbike : public Vehicle {
 public:
     explicit Motorbike(const std::string& bienSo);
     VehicleType GetLoai() const override;
+    const char* GetTenLoai() const override;
 };
 
 class Car : public Vehicle {
 public:
     explicit Car(const std::string& bienSo);
     VehicleType GetLoai() const override;
+    const char* GetTenLoai() const override;
 };
 
 #endif

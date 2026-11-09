@@ -12,7 +12,6 @@
 #include <sstream>
 #include <stdexcept>
 #include <string>
-#include <typeinfo>
 #include <utility>
 #include <vector>
 
@@ -291,18 +290,10 @@ void GhiThayTheAnToan(const std::string& duongDan, const std::string& noiDung) {
 void ParkingFileStorage::Luu(const ParkingManager& quanLy,
                             const std::string& duongDan) {
     KiemTraDuongDan(duongDan);
-    const char* chinhSach = NULL;
-    if (typeid(quanLy.LayChinhSachPhi()) == typeid(HourlyFeePolicy)) {
-        chinhSach = "HOURLY";
-    } else if (typeid(quanLy.LayChinhSachPhi()) == typeid(FlatFeePolicy)) {
-        chinhSach = "FLAT";
-    } else {
-        throw std::invalid_argument("Chi luu duoc chinh sach theo gio hoac theo luot.");
-    }
 
     std::ostringstream out;
     out.imbue(std::locale::classic());
-    out << "PARKING_OOP,1\nPOLICY," << chinhSach
+    out << "PARKING_OOP,1\nPOLICY," << quanLy.LayChinhSachPhi().GetMa()
         << "\nCOUNTER," << ParkingTicket::GetSoVeDaTao() << '\n';
     for (std::size_t i = 0; i < quanLy.DanhSachO.size(); ++i) {
         const ParkingSlot& o = quanLy.DanhSachO[i];
@@ -373,11 +364,9 @@ void ParkingFileStorage::Nap(ParkingManager& quanLy,
             if (truong[0] != "POLICY") {
                 BaoLoiDong(soDong, "Thieu ban ghi POLICY.");
             }
-            if (truong[1] == "HOURLY") {
-                duLieuMoi.ChinhSachPhi.reset(new HourlyFeePolicy());
-            } else if (truong[1] == "FLAT") {
-                duLieuMoi.ChinhSachPhi.reset(new FlatFeePolicy());
-            } else {
+            try {
+                duLieuMoi.ChinhSachPhi = FeePolicy::TaoChinhSach(truong[1]);
+            } catch (const std::invalid_argument&) {
                 BaoLoiDong(soDong, "Chinh sach tinh phi khong duoc ho tro.");
             }
             giaiDoan = 2;
@@ -506,4 +495,70 @@ void ParkingFileStorage::Nap(ParkingManager& quanLy,
     quanLy.ChinhSachPhi.swap(duLieuMoi.ChinhSachPhi);
     quanLy.DoanhThu = duLieuMoi.DoanhThu;
     ParkingTicket::SoVeDaTao = (std::max)(ParkingTicket::SoVeDaTao, boDemDaLuu);
+}
+
+std::string ParkingFileStorage::LayDuongDanChinh(int argc, char* argv[]) {
+    if (argc > 2) {
+        throw std::invalid_argument("Chi nhan toi da mot tham so: duong dan file du lieu chinh.");
+    }
+    if (argc == 2) {
+        const std::string duongDan = argv[1];
+        if (duongDan.empty()) {
+            throw std::invalid_argument("Duong dan file du lieu chinh khong duoc rong.");
+        }
+#ifdef _WIN32
+        const DWORD doDai = GetFullPathNameA(duongDan.c_str(), 0, NULL, NULL);
+        if (doDai == 0) {
+            throw std::runtime_error("Khong xac dinh duoc duong dan file du lieu chinh.");
+        }
+        std::vector<char> duongDanDayDu(doDai);
+        const DWORD soKyTu = GetFullPathNameA(duongDan.c_str(), doDai,
+                                             &duongDanDayDu[0], NULL);
+        if (soKyTu == 0 || soKyTu >= doDai) {
+            throw std::runtime_error("Khong xac dinh duoc duong dan file du lieu chinh.");
+        }
+        return std::string(&duongDanDayDu[0], soKyTu);
+#else
+        return duongDan;
+#endif
+    }
+
+    std::string duongDanChuongTrinh;
+#ifdef _WIN32
+    std::vector<char> boDem(256);
+    for (;;) {
+        const DWORD soKyTu = GetModuleFileNameA(NULL, &boDem[0],
+                                                static_cast<DWORD>(boDem.size()));
+        if (soKyTu == 0) {
+            throw std::runtime_error("Khong xac dinh duoc thu muc chua chuong trinh.");
+        }
+        if (soKyTu < boDem.size()) {
+            duongDanChuongTrinh.assign(&boDem[0], soKyTu);
+            break;
+        }
+        if (boDem.size() >= 32768) {
+            throw std::runtime_error("Duong dan chuong trinh qua dai.");
+        }
+        boDem.resize(boDem.size() * 2);
+    }
+#else
+    duongDanChuongTrinh = argc > 0 ? argv[0] : "";
+#endif
+    const std::string::size_type viTri = duongDanChuongTrinh.find_last_of("/\\");
+    if (viTri == std::string::npos) {
+        return "parking_data.csv";
+    }
+    return duongDanChuongTrinh.substr(0, viTri + 1) + "parking_data.csv";
+}
+
+bool ParkingFileStorage::FileDaTonTai(const std::string& duongDan) {
+    errno = 0;
+    std::ifstream file(duongDan.c_str(), std::ios::binary);
+    if (file.is_open()) {
+        return true;
+    }
+    if (errno == ENOENT) {
+        return false;
+    }
+    throw std::runtime_error("Khong the mo file du lieu chinh: " + duongDan);
 }

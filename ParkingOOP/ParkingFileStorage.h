@@ -10,6 +10,8 @@ class ParkingFileStorage {
 public:
     static void Luu(const ParkingManager& quanLy, const std::string& duongDan);
     static void Nap(ParkingManager& quanLy, const std::string& duongDan);
+    static std::string LayDuongDanChinh(int argc, char* argv[]);
+    static bool FileDaTonTai(const std::string& duongDan);
 };
 
 #endif

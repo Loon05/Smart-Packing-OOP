@@ -6,7 +6,7 @@
 #include <utility>
 
 ParkingManager::ParkingManager()
-    : ChinhSachPhi(new HourlyFeePolicy()), DoanhThu(0) {
+    : ChinhSachPhi(FeePolicy::TaoChinhSach("HOURLY")), DoanhThu(0) {
     DanhSachO.reserve(10);
     DanhSachO.push_back(ParkingSlot(101, VehicleType::XeMay, 20));
     DanhSachO.push_back(ParkingSlot(102, VehicleType::XeMay, 5));
@@ -108,8 +108,10 @@ const ParkingTicket& ParkingManager::TraXe(int maVe, int phutRa) {
         throw std::overflow_error("Doanh thu vuot gioi han luu tru.");
     }
 
-    // Cap phat lich su truoc khi dong ve, de loi cap phat khong doi trang thai.
-    LichSuVe.reserve(LichSuVe.size() + 1);
+    // Cap phat lich su truoc khi dong ve (tang gap doi neu day), de loi cap phat khong doi trang thai.
+    if (LichSuVe.size() == LichSuVe.capacity()) {
+        LichSuVe.reserve(LichSuVe.empty() ? 16 : LichSuVe.capacity() * 2);
+    }
     ve.DongVe(phutRa, phi);
     o->GiaiPhongO();
     LichSuVe.push_back(std::move(VeDangGui[viTri]));

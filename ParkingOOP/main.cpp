@@ -1,9 +1,8 @@
 #include "ParkingManager.h"
 #include "FeePolicy.h"
+#include "ParkingFileStorage.h"
 
-#include <cerrno>
 #include <exception>
-#include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <limits>
@@ -13,13 +12,6 @@
 #include <string>
 #include <utility>
 #include <vector>
-
-#ifdef _WIN32
-#ifndef NOMINMAX
-#define NOMINMAX
-#endif
-#include <windows.h>
-#endif
 
 namespace {
 
@@ -53,6 +45,37 @@ int NhapSoNguyen(const std::string& loiNhac, int nhoNhat, int lonNhat) {
         }
         std::cout << "Du lieu khong hop le. Hay nhap so nguyen tu "
                   << nhoNhat << " den " << lonNhat << ".\n";
+    }
+}
+
+int NhapThoiGian(const std::string& loiNhac, int nhoNhat, int lonNhat) {
+    for (;;) {
+        const std::string dong = NhapDong(loiNhac);
+        // Ho tro ca so phut (480) va gio HH:MM (08:00) de demo de nhin
+        const std::string::size_type viTriHaiCham = dong.find(':');
+        if (viTriHaiCham != std::string::npos) {
+            std::istringstream boDoc(dong);
+            int gio = 0;
+            char dau = '\0';
+            int phut = 0;
+            char kyTuThua = '\0';
+            if ((boDoc >> gio >> dau >> phut) && dau == ':' && !(boDoc >> kyTuThua)
+                && gio >= 0 && phut >= 0 && phut < 60) {
+                const long long tongPhut = static_cast<long long>(gio) * 60 + phut;
+                if (tongPhut >= nhoNhat && tongPhut <= lonNhat) {
+                    return static_cast<int>(tongPhut);
+                }
+            }
+        } else {
+            std::istringstream boDoc(dong);
+            int giaTri = 0;
+            char kyTuThua = '\0';
+            if ((boDoc >> giaTri) && !(boDoc >> kyTuThua)
+                && giaTri >= nhoNhat && giaTri <= lonNhat) {
+                return giaTri;
+            }
+        }
+        std::cout << "Du lieu khong hop le. Hay nhap so phut (vd: 480) hoac gio dang HH:MM (vd: 08:00).\n";
     }
 }
 
@@ -101,12 +124,12 @@ void HienThiDanhSachVe(const std::vector<const ParkingTicket*>& danhSach,
     if (laLichSu) {
         std::cout << std::setw(12) << "Phut ra" << "Phi (VND)";
     }
-    std::cout << '\n' << std::string(laLichSu ? 89 : 61, '-') << '\n';
+    std::cout << '\n' << std::string(laLichSu ? 82 : 61, '-') << '\n';
     for (std::size_t i = 0; i < danhSach.size(); ++i) {
         const ParkingTicket& ve = *danhSach[i];
         std::cout << std::left << std::setw(9) << ve.GetMaVe()
                   << std::setw(20) << ve.GetXe().GetBienSo()
-                  << std::setw(12) << TenLoaiXe(ve.GetXe().GetLoai())
+                  << std::setw(12) << ve.GetXe().GetTenLoai()
                   << std::setw(8) << ve.GetMaO() << std::setw(12) << ve.GetPhutVao();
         if (laLichSu) {
             std::cout << std::setw(12) << ve.GetPhutRa() << ve.GetPhi();
@@ -137,7 +160,7 @@ void NhanXe(ParkingManager& quanLy, bool& daSuaDoi) {
     std::cout << "\n--- NHAN XE VAO BAI ---\n1. Xe may\n2. O to\n";
     const int luaChon = NhapSoNguyen("Loai xe: ", 1, 2);
     const std::string bienSo = NhapDong("Bien so: ");
-    const int phutVao = NhapSoNguyen("Phut vao (480 = 08:00 ngay 1): ", 0,
+    const int phutVao = NhapThoiGian("Phut vao (480 = 08:00 ngay 1, hoac nhap HH:MM): ", 0,
                                      std::numeric_limits<int>::max());
     const VehicleType loai = luaChon == 1 ? VehicleType::XeMay : VehicleType::OTo;
     const ParkingTicket& ve = quanLy.NhanXe(loai, bienSo, phutVao);
@@ -152,8 +175,8 @@ void TraXe(ParkingManager& quanLy, bool& daSuaDoi) {
               << "Ap dung chinh sach hien tai khi tra xe: "
               << quanLy.LayChinhSachPhi().GetTen() << '\n';
     const int maVe = NhapSoNguyen("Ma ve: ", 1, std::numeric_limits<int>::max());
-    const int phutRa = NhapSoNguyen("Phut ra (qua ngay thi tiep tuc dem): ", 0,
-                                   std::numeric_limits<int>::max());
+    const int phutRa = NhapThoiGian("Phut ra (qua ngay thi tiep tuc dem, hoac nhap HH:MM): ", 0,
+                                    std::numeric_limits<int>::max());
     const ParkingTicket& ve = quanLy.TraXe(maVe, phutRa);
     daSuaDoi = true;
     std::cout << "Tra xe thanh cong. O " << ve.GetMaO() << " da duoc giai phong.\n";
@@ -217,13 +240,7 @@ void DoiChinhSach(ParkingManager& quanLy, bool& daSuaDoi) {
     if (luaChon == 0) {
         return;
     }
-    std::unique_ptr<FeePolicy> chinhSach;
-    if (luaChon == 1) {
-        chinhSach.reset(new HourlyFeePolicy());
-    } else {
-        chinhSach.reset(new FlatFeePolicy());
-    }
-    quanLy.DoiChinhSachPhi(std::move(chinhSach));
+    quanLy.DoiChinhSachPhi(FeePolicy::TaoChinhSach(luaChon == 1 ? "HOURLY" : "FLAT"));
     daSuaDoi = true;
     std::cout << "Da doi chinh sach thanh: " << quanLy.LayChinhSachPhi().GetTen()
               << ". Cac ve tra tiep theo se dung chinh sach nay.\n";
@@ -253,72 +270,6 @@ void NhapDuLieu(ParkingManager& quanLy, bool& daSuaDoi) {
     daSuaDoi = true;
     std::cout << "Da nhap va thay the du lieu tu: " << duongDan << '\n';
     HienThiCanhBao(quanLy.ThongKe());
-}
-
-std::string LayDuongDanChinh(int argc, char* argv[]) {
-    if (argc > 2) {
-        throw std::invalid_argument("Chi nhan toi da mot tham so: duong dan file du lieu chinh.");
-    }
-    if (argc == 2) {
-        const std::string duongDan = argv[1];
-        if (duongDan.empty()) {
-            throw std::invalid_argument("Duong dan file du lieu chinh khong duoc rong.");
-        }
-#ifdef _WIN32
-        const DWORD doDai = GetFullPathNameA(duongDan.c_str(), 0, NULL, NULL);
-        if (doDai == 0) {
-            throw std::runtime_error("Khong xac dinh duoc duong dan file du lieu chinh.");
-        }
-        std::vector<char> duongDanDayDu(doDai);
-        const DWORD soKyTu = GetFullPathNameA(duongDan.c_str(), doDai,
-                                             &duongDanDayDu[0], NULL);
-        if (soKyTu == 0 || soKyTu >= doDai) {
-            throw std::runtime_error("Khong xac dinh duoc duong dan file du lieu chinh.");
-        }
-        return std::string(&duongDanDayDu[0], soKyTu);
-#else
-        return duongDan;
-#endif
-    }
-
-    std::string duongDanChuongTrinh;
-#ifdef _WIN32
-    std::vector<char> boDem(256);
-    for (;;) {
-        const DWORD soKyTu = GetModuleFileNameA(NULL, &boDem[0],
-                                                static_cast<DWORD>(boDem.size()));
-        if (soKyTu == 0) {
-            throw std::runtime_error("Khong xac dinh duoc thu muc chua chuong trinh.");
-        }
-        if (soKyTu < boDem.size()) {
-            duongDanChuongTrinh.assign(&boDem[0], soKyTu);
-            break;
-        }
-        if (boDem.size() >= 32768) {
-            throw std::runtime_error("Duong dan chuong trinh qua dai.");
-        }
-        boDem.resize(boDem.size() * 2);
-    }
-#else
-    duongDanChuongTrinh = argc > 0 ? argv[0] : "";
-#endif
-    const std::string::size_type viTri = duongDanChuongTrinh.find_last_of("/\\");
-    if (viTri == std::string::npos) {
-        return "parking_data.csv";
-    }
-    return duongDanChuongTrinh.substr(0, viTri + 1) + "parking_data.csv";
-}
-
-bool FileDaTonTai(const std::string& duongDan) {
-    errno = 0;
-    std::ifstream file(duongDan.c_str(), std::ios::binary);
-    if (file.is_open()) {
-        return true;
-    }
-    if (errno == ENOENT) {
-        return false;
-    }
-    throw std::runtime_error("Khong the mo file du lieu chinh: " + duongDan);
 }
 
 bool ThuLuuDuLieu(const ParkingManager& quanLy, const std::string& duongDan,
@@ -375,7 +326,7 @@ void HienThiMenu(const ParkingManager& quanLy) {
 
 int main(int argc, char* argv[]) {
     try {
-        const std::string duongDanChinh = LayDuongDanChinh(argc, argv);
+        const std::string duongDanChinh = ParkingFileStorage::LayDuongDanChinh(argc, argv);
         ParkingManager quanLy;
         std::cout << "HE THONG QUAN LY BAI DO XE - OOP C++11\n"
                   << "File du lieu chinh: " << duongDanChinh << '\n'
@@ -386,7 +337,7 @@ int main(int argc, char* argv[]) {
                   << "1500 = 01:00 ngay 2. Qua ngay van tiep tuc dem phut.\n"
                   << "Mac dinh theo gio: xe may 3000, o to 10000 VND/gio;\n"
                   << "lam tron len va thu toi thieu 1 gio.\n";
-        if (FileDaTonTai(duongDanChinh)) {
+        if (ParkingFileStorage::FileDaTonTai(duongDanChinh)) {
             quanLy.NhapFile(duongDanChinh);
             std::cout << "Da nap du lieu tu file chinh.\n";
         } else {

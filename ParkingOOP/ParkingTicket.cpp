@@ -90,7 +90,7 @@ void ParkingTicket::DongVe(int phutRa, long long phi) {
 }
 
 std::ostream& operator<<(std::ostream& out, const ParkingTicket& ve) {
-    out << "Ve #" << ve.MaVe << " | " << TenLoaiXe(ve.PhuongTien->GetLoai())
+    out << "Ve #" << ve.MaVe << " | " << ve.PhuongTien->GetTenLoai()
         << " | Bien so: " << ve.PhuongTien->GetBienSo()
         << " | O: " << ve.MaO << "\n"
         << "Phut vao: " << ve.PhutVao;

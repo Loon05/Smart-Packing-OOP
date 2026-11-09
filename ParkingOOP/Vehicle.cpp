@@ -50,9 +50,17 @@ VehicleType Motorbike::GetLoai() const {
     return VehicleType::XeMay;
 }
 
+const char* Motorbike::GetTenLoai() const {
+    return "Xe may";
+}
+
 Car::Car(const std::string& bienSo) : Vehicle(bienSo) {
 }
 
 VehicleType Car::GetLoai() const {
     return VehicleType::OTo;
+}
+
+const char* Car::GetTenLoai() const {
+    return "O to";
 }

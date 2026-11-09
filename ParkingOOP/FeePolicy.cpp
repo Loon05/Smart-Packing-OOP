@@ -25,6 +25,16 @@ long long DonGia(VehicleType loai, long long giaXeMay, long long giaOTo) {
 FeePolicy::~FeePolicy() {
 }
 
+std::unique_ptr<FeePolicy> FeePolicy::TaoChinhSach(const std::string& ma) {
+    if (ma == "HOURLY") {
+        return std::unique_ptr<FeePolicy>(new HourlyFeePolicy());
+    }
+    if (ma == "FLAT") {
+        return std::unique_ptr<FeePolicy>(new FlatFeePolicy());
+    }
+    throw std::invalid_argument("Chinh sach tinh phi khong hop le: " + ma);
+}
+
 long long HourlyFeePolicy::TinhPhi(VehicleType loai, int soPhut) const {
     KiemTraSoPhut(soPhut);
     const long long donGia = DonGia(loai, 3000LL, 10000LL);
@@ -38,6 +48,10 @@ const char* HourlyFeePolicy::GetTen() const {
     return "Theo gio";
 }
 
+const char* HourlyFeePolicy::GetMa() const {
+    return "HOURLY";
+}
+
 long long FlatFeePolicy::TinhPhi(VehicleType loai, int soPhut) const {
     KiemTraSoPhut(soPhut);
     return DonGia(loai, 8000LL, 25000LL);
@@ -45,4 +59,8 @@ long long FlatFeePolicy::TinhPhi(VehicleType loai, int soPhut) const {
 
 const char* FlatFeePolicy::GetTen() const {
     return "Theo luot";
+}
+
+const char* FlatFeePolicy::GetMa() const {
+    return "FLAT";
 }
