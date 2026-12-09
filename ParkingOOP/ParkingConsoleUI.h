@@ -2,6 +2,7 @@
 #define PARKING_CONSOLE_UI_H
 
 #include "ParkingManager.h"
+#include <memory>
 #include <string>
 #include <vector>
 
@@ -11,7 +12,7 @@ public:
     int Chay();
 
 private:
-    ParkingManager quanLy_;
+    std::unique_ptr<ParkingManager> quanLy_;
     std::string duongDanChinh_;
     bool chuaLuu_;
 

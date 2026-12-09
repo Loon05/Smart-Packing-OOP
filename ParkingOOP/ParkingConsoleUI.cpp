@@ -19,7 +19,7 @@ public:
 } // namespace
 
 ParkingConsoleUI::ParkingConsoleUI(const std::string& duongDanChinh)
-    : duongDanChinh_(duongDanChinh), chuaLuu_(false) {}
+    : quanLy_(new ParkingManager()), duongDanChinh_(duongDanChinh), chuaLuu_(false) {}
 
 int ParkingConsoleUI::Chay() {
     HienThiGioiThieu();
@@ -38,13 +38,13 @@ int ParkingConsoleUI::Chay() {
             case 4:  TraCuu(); break;
             case 5:
                 std::cout << "\n--- DANH SACH XE DANG GUI ---\n";
-                HienThiDanhSachVe(quanLy_.LayVeDangGui(), false);
+                HienThiDanhSachVe(quanLy_->LayVeDangGui(), false);
                 break;
             case 6:  XemThongKe(); break;
             case 7:  DoiChinhSach(daSuaDoi); break;
             case 8:
                 std::cout << "\n--- LICH SU VE DA TRA ---\n";
-                HienThiDanhSachVe(quanLy_.LayLichSuVe(), true);
+                HienThiDanhSachVe(quanLy_->LayLichSuVe(), true);
                 break;
             case 9:  XuatDuLieu(); break;
             case 10: NhapDuLieu(daSuaDoi); break;
@@ -75,12 +75,42 @@ void ParkingConsoleUI::HienThiGioiThieu() const {
 }
 
 void ParkingConsoleUI::KhoiTaoDuLieu() {
-    if (ParkingFileStorage::FileDaTonTai(duongDanChinh_)) {
-        quanLy_.NhapFile(duongDanChinh_);
+    if (!ParkingFileStorage::FileDaTonTai(duongDanChinh_)) {
+        // ParkingManager moi se tao cau hinh mac dinh cua bai xe.
+        quanLy_->XuatFile(duongDanChinh_);
+        chuaLuu_ = false;
+        std::cout << "Chua co file du lieu. Da tao bai xe moi voi 6 o xe may va 4 o o to.\n";
+        return;
+    }
+
+    std::cout << "\n========== KHOI TAO DU LIEU BAI XE ==========\n"
+              << "1. Tiep tuc su dung du lieu cu\n"
+              << "2. Tao bai xe moi hoan toan (ghi de du lieu cu)\n";
+
+    const int luaChon = NhapSoNguyen("Lua chon: ", 1, 2);
+
+    if (luaChon == 1) {
+        quanLy_->NhapFile(duongDanChinh_);
+        chuaLuu_ = false;
         std::cout << "Da nap du lieu tu file chinh.\n";
+        return;
+    }
+
+    std::cout << "\nCANH BAO: Tao bai xe moi se thay the TOAN BO du lieu cu, "
+              << "bao gom ve dang gui va lich su ve.\n";
+    const int xacNhan = NhapSoNguyen("Ban chac chan? (1 = Dong y, 0 = Huy): ", 0, 1);
+
+    if (xacNhan == 1) {
+        // Thay doi ca doi tuong quan ly trong bo nho, khong chi xoa file.
+        quanLy_.reset(new ParkingManager());
+        quanLy_->XuatFile(duongDanChinh_);
+        chuaLuu_ = false;
+        std::cout << "Da tao bai xe moi. Du lieu cu da duoc thay the.\n"
+                  << "Cau hinh mac dinh: 6 o xe may, 4 o o to; chua co xe va lich su ve.\n";
     } else {
-        quanLy_.XuatFile(duongDanChinh_);
-        std::cout << "Chua co file du lieu. Da tao file moi voi 6 o xe may va 4 o o to.\n";
+        quanLy_->NhapFile(duongDanChinh_);
+        chuaLuu_ = false;
+        std::cout << "Da huy thao tac tao moi. Du lieu cu duoc giu nguyen.\n";
     }
 }
 
@@ -203,7 +233,7 @@ void ParkingConsoleUI::HienThiThongKeLoai(const char* ten, const ThongKeLoaiXe& 
 
 void ParkingConsoleUI::HienThiMenu() const {
     std::cout << "\n=============== QUAN LY BAI DO XE ===============\n"
-              << "Chinh sach phi: " << quanLy_.LayChinhSachPhi().GetTen() << '\n'
+              << "Chinh sach phi: " << quanLy_->LayChinhSachPhi().GetTen() << '\n'
               << "1. Xem danh sach o do\n"
               << "2. Nhan xe vao bai\n"
               << "3. Tra xe va tinh phi\n"
@@ -220,7 +250,7 @@ void ParkingConsoleUI::HienThiMenu() const {
 
 // --- Các hàm xử lý nghiệp vụ menu ---
 void ParkingConsoleUI::XemDanhSachO() const {
-    const std::vector<ParkingSlot>& danhSach = quanLy_.LayDanhSachO();
+    const std::vector<ParkingSlot>& danhSach = quanLy_->LayDanhSachO();
     std::cout << "\n--- DANH SACH O DO ---\n"
               << std::left << std::setw(10) << "Ma o"
               << std::setw(14) << "Loai o" << std::setw(20) << "Cach cong (m)"
@@ -234,7 +264,7 @@ void ParkingConsoleUI::XemDanhSachO() const {
     }
     std::cout << "Xe duoc tu dong phan vao o trong dung loai, gan cong nhat.\n"
               << "Neu cung khoang cach, uu tien ma o nho hon.\n";
-    HienThiCanhBao(quanLy_.ThongKe());
+    HienThiCanhBao(quanLy_->ThongKe());
 }
 
 void ParkingConsoleUI::NhanXe(bool& daSuaDoi) {
@@ -244,21 +274,21 @@ void ParkingConsoleUI::NhanXe(bool& daSuaDoi) {
     const int phutVao = NhapThoiGian("Phut vao (480 = 08:00 ngay 1, hoac nhap HH:MM): ", 0,
                                      std::numeric_limits<int>::max());
     const VehicleType loai = luaChon == 1 ? VehicleType::XeMay : VehicleType::OTo;
-    const ParkingTicket& ve = quanLy_.NhanXe(loai, bienSo, phutVao);
+    const ParkingTicket& ve = quanLy_->NhanXe(loai, bienSo, phutVao);
     daSuaDoi = true;
     std::cout << "Nhan xe thanh cong. Hay giu ma ve de tra xe.\n";
     HienThiChiTietVe(ve);
-    HienThiCanhBao(quanLy_.ThongKe());
+    HienThiCanhBao(quanLy_->ThongKe());
 }
 
 void ParkingConsoleUI::TraXe(bool& daSuaDoi) {
     std::cout << "\n--- TRA XE VA TINH PHI ---\n"
               << "Ap dung chinh sach hien tai khi tra xe: "
-              << quanLy_.LayChinhSachPhi().GetTen() << '\n';
+              << quanLy_->LayChinhSachPhi().GetTen() << '\n';
     const int maVe = NhapSoNguyen("Ma ve: ", 1, std::numeric_limits<int>::max());
     const int phutRa = NhapThoiGian("Phut ra (qua ngay thi tiep tuc dem, hoac nhap HH:MM): ", 0,
                                     std::numeric_limits<int>::max());
-    const ParkingTicket& ve = quanLy_.TraXe(maVe, phutRa);
+    const ParkingTicket& ve = quanLy_->TraXe(maVe, phutRa);
     daSuaDoi = true;
     std::cout << "Tra xe thanh cong. O " << ve.GetMaO() << " da duoc giai phong.\n";
     HienThiChiTietVe(ve);
@@ -274,10 +304,10 @@ void ParkingConsoleUI::TraCuu() const {
 
     if (luaChon == 1) {
         const int maVe = NhapSoNguyen("Ma ve: ", 1, std::numeric_limits<int>::max());
-        ve = quanLy_.TimVe(maVe);
+        ve = quanLy_->TimVe(maVe);
     } else {
         const std::string bienSo = NhapDong("Bien so: ");
-        ve = quanLy_.TimXeDangGui(bienSo);
+        ve = quanLy_->TimXeDangGui(bienSo);
     }
     if (ve == nullptr) {
         std::cout << "Khong tim thay ve phu hop.\n";
@@ -287,7 +317,7 @@ void ParkingConsoleUI::TraCuu() const {
 }
 
 void ParkingConsoleUI::XemThongKe() const {
-    const ThongKeBaiXe thongKe = quanLy_.ThongKe();
+    const ThongKeBaiXe thongKe = quanLy_->ThongKe();
     std::cout << "\n--- THONG KE VA DOANH THU ---\n"
               << "Tong o: " << thongKe.TongO << " | Dang gui: " << thongKe.DangGui
               << " | O trong: " << thongKe.OTrong
@@ -299,7 +329,7 @@ void ParkingConsoleUI::XemThongKe() const {
     HienThiThongKeLoai("O to", thongKe.OTo);
     std::cout << "So luot da tra: " << thongKe.SoLuotDaTra
               << "\nDoanh thu da thu: " << thongKe.DoanhThu << " VND\n"
-              << "Chinh sach hien tai: " << quanLy_.LayChinhSachPhi().GetTen() << '\n';
+              << "Chinh sach hien tai: " << quanLy_->LayChinhSachPhi().GetTen() << '\n';
     HienThiCanhBao(thongKe);
 }
 
@@ -313,9 +343,9 @@ void ParkingConsoleUI::DoiChinhSach(bool& daSuaDoi) {
     const int luaChon = NhapSoNguyen("Lua chon: ", 0, 2);
     if (luaChon == 0) return;
 
-    quanLy_.DoiChinhSachPhi(FeePolicy::TaoChinhSach(luaChon == 1 ? "HOURLY" : "FLAT"));
+    quanLy_->DoiChinhSachPhi(FeePolicy::TaoChinhSach(luaChon == 1 ? "HOURLY" : "FLAT"));
     daSuaDoi = true;
-    std::cout << "Da doi chinh sach thanh: " << quanLy_.LayChinhSachPhi().GetTen()
+    std::cout << "Da doi chinh sach thanh: " << quanLy_->LayChinhSachPhi().GetTen()
               << ". Cac ve tra tiep theo se dung chinh sach nay.\n";
 }
 
@@ -326,7 +356,7 @@ void ParkingConsoleUI::XuatDuLieu() const {
     const std::string duongDan = NhapDong("Duong dan file xuat (bo trong de huy): ");
     if (duongDan.empty()) return;
 
-    quanLy_.XuatFile(duongDan);
+    quanLy_->XuatFile(duongDan);
     std::cout << "Da xuat du lieu ra: " << duongDan << '\n';
 }
 
@@ -337,17 +367,17 @@ void ParkingConsoleUI::NhapDuLieu(bool& daSuaDoi) {
     const std::string duongDan = NhapDong("Duong dan file nhap (bo trong de huy): ");
     if (duongDan.empty()) return;
 
-    quanLy_.NhapFile(duongDan);
+    quanLy_->NhapFile(duongDan);
     daSuaDoi = true;
     std::cout << "Da nhap va thay the du lieu tu: " << duongDan << '\n';
-    HienThiCanhBao(quanLy_.ThongKe());
+    HienThiCanhBao(quanLy_->ThongKe());
 }
 
 bool ParkingConsoleUI::ThuLuuDuLieu() {
     if (!chuaLuu_) return true;
 
     try {
-        quanLy_.XuatFile(duongDanChinh_);
+        quanLy_->XuatFile(duongDanChinh_);
         chuaLuu_ = false;
         std::cout << "Da tu dong luu du lieu vao file chinh.\n";
         return true;
